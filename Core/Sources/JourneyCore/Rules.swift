@@ -49,6 +49,7 @@ public extension Order {
 
     func status(today: String = Day.today) -> Status {
         if allIn { return .done }
+        if preorder { return .wait }   // 0.2: a pre-order is never late and never nags (it has its own quiet group)
         let last = lastDue
         guard let dLast = Days.between(today, last) else { return .wait }
         let dFirst = Days.between(today, effDue) ?? dLast
@@ -371,8 +372,10 @@ public enum Rules {
     private static func tally(_ orders: [Order], key: (Order) -> String) -> [Spend] {
         var out: [String: Spend] = [:]
         for o in orders where !o.isRemoved {
-            guard let v = amount(o.total) else { continue }
-            let cur = currency(o.total), k = key(o)
+            // 0.2: the kronor figure of a foreign total counts when there is one.
+            let src = (!o.totalKr.isEmpty && o.totalKrFor == o.total) ? o.totalKr : o.total
+            guard let v = amount(src) else { continue }
+            let cur = currency(src), k = key(o)
             let id = k + "|" + cur
             out[id, default: Spend(key: k, currency: cur, sum: 0, orders: 0)].sum += v
             out[id]!.orders += 1
@@ -389,7 +392,7 @@ public enum Rules {
             let shop = o.shop.isEmpty ? "Order" : o.shop
             var s = by[shop] ?? Score(shop: shop, orders: 0, onTime: 0, late: 0, returned: 0, stars: nil)
             s.orders += 1
-            if let came = o.lastArrival, !o.lastDue.isEmpty, let d = Days.between(o.lastDue, came) {
+            if !o.preorder, let came = o.lastArrival, !o.lastDue.isEmpty, let d = Days.between(o.lastDue, came) {
                 if d > 0 { s.late += 1 } else { s.onTime += 1 }
             }
             s.returned += o.items.filter { $0.ret != nil }.count

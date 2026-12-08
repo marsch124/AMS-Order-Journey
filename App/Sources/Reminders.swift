@@ -19,9 +19,12 @@ enum Reminders {
         }
         for o in data.live {
             let shop = o.shop.isEmpty ? "An order" : o.shop
+            if let w = PayWay(rawValue: o.paidWith), w.later, !o.payBy.isEmpty {
+                add("pay-\(o.id)", Day.adding(o.payBy, days: -1) ?? o.payBy, "Pay by tomorrow", "\(shop): \(w.word) · \(o.title)", o)
+            }
             if !o.allIn {
-                if !o.effDue.isEmpty { add("due-\(o.id)", o.effDue, "Arriving today", "\(shop): \(o.title)", o) }
-                if let late = Day.adding(o.lastDue, days: 1), !o.lastDue.isEmpty { add("late-\(o.id)", late, "Not here yet", "\(shop): \(o.title) was due yesterday.", o) }
+                if !o.preorder, !o.effDue.isEmpty { add("due-\(o.id)", o.effDue, "Arriving today", "\(shop): \(o.title)", o) }
+                if !o.preorder, let late = Day.adding(o.lastDue, days: 1), !o.lastDue.isEmpty { add("late-\(o.id)", late, "Not here yet", "\(shop): \(o.title) was due yesterday.", o) }
                 if !o.collectBy.isEmpty {
                     add("collect-\(o.id)", Day.adding(o.collectBy, days: -1) ?? o.collectBy, "Collect it tomorrow at the latest", "\(shop)\(o.pickup.isEmpty ? "" : " · " + o.pickup)", o)
                 }
@@ -36,6 +39,7 @@ enum Reminders {
                 if i.verdict == .keeper, i.used.isEmpty, !i.gotAt.isEmpty {
                     add("used-\(i.id)", Day.adding(i.gotAt, days: 30) ?? i.gotAt, "Used it?", "\(i.name): a month since it came", o)
                 }
+                if !i.buyAgainOn.isEmpty { add("again-\(i.id)", i.buyAgainOn, "Time to buy again?", "\(i.name) from \(shop)", o) }
                 if !i.warrantyUntil.isEmpty {
                     add("warranty-\(i.id)", Day.adding(i.warrantyUntil, days: -30) ?? i.warrantyUntil, "Warranty ends in 30 days", "\(i.name) from \(shop)", o)
                 }

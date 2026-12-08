@@ -27,7 +27,8 @@ struct EditorScreen: View {
                     colours
                 }
                 Section("Delivery") {
-                    DayField(title: o.phase == "collect" ? "Last day to collect" : "Delivery expected", symbol: "calendar", colour: Theme.timeline, day: $o.due)
+                    Money02PreorderToggle(o: $o)
+                    DayField(title: o.preorder ? "Release day" : o.phase == "collect" ? "Last day to collect" : "Delivery expected", symbol: "calendar", colour: Theme.timeline, day: $o.due)
                     DayField(title: "…or up to", symbol: "calendar.badge.plus", colour: Theme.timeline, day: $o.dueTo)
                     if let lead = draft.read?.lead, o.due.isEmpty {
                         HStack {
@@ -84,6 +85,7 @@ struct EditorScreen: View {
                     row("Order number", "number", Theme.settings) { TextField("Order number", text: $o.orderNo).autocorrectionDisabled() }
                     DayField(title: "Ordered on", symbol: "cart.fill", colour: Theme.settings, day: $o.ordered)
                     row("Total", "creditcard.fill", Theme.money) { TextField("e.g. 1 299 kr", text: $o.total) }
+                    Money02EditorFields(o: $o)
                     row("Note", "note.text", Theme.settings) { TextField("Note", text: $o.note, axis: .vertical).lineLimit(1...5) }
                 }
                 if !draft.isNew {
@@ -179,6 +181,7 @@ struct EditorScreen: View {
         v.todos = v.todos.filter { !$0.text.trimmingCharacters(in: .whitespaces).isEmpty }
         if v.trackUrl.isEmpty { v.trackUrl = Carriers.url(v.carrier, v.tracking) }
         if !v.phase.isEmpty, v.phaseAt.isEmpty { v.phaseAt = Day.today }
+        if draft.isNew { Money02.estimate(&v, among: store.data.live) }   // pick 5: what this shop usually takes
         return v
     }
 
@@ -195,6 +198,7 @@ struct EditorScreen: View {
         v.meta.modifiedAt = .stamp
         store.save(v)
         keepAttachments(v.id)
+        Task { await Money02Rates.sweep(store) }
         ui.say(draft.isNew ? "Saved" : "Changes saved", colour: v.colourKey.colour)
         saving = false
         dismiss()

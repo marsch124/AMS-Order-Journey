@@ -48,6 +48,7 @@ struct OrderScreen: View {
                     LateChaseCard02(orderID: o.id)
                     ShopLink02(shop: o.shop)
                     details(o)
+                    Money02OrderCard(orderID: o.id)
                     Button { ui.draft = Draft(order: o, isNew: false) } label: { Label("Edit this order", systemImage: "pencil") }
                         .buttonStyle(MainButtonStyle(colour: o.colourKey.colour)).accessibilityIdentifier("order-edit")
                 }
@@ -98,7 +99,7 @@ struct OrderScreen: View {
             if !r.a.isEmpty || !o.carrier.isEmpty {
                 HStack(spacing: 10) {
                     if !r.a.isEmpty {
-                        Label((r.b.isEmpty ? Words.long(r.a) : Words.long(r.a) + " – " + Words.long(r.b)) + (o.estimated ? " (estimated)" : ""), systemImage: "calendar")
+                        Label(o.preorder ? Money02.releaseWords(o) : (r.b.isEmpty ? Words.long(r.a) : Words.long(r.a) + " – " + Words.long(r.b)) + (o.estimated ? " (estimated)" : ""), systemImage: "calendar")
                     }
                     if !o.carrier.isEmpty { Label(o.carrier, systemImage: "truck.box.fill") }
                 }
@@ -297,6 +298,7 @@ struct OrderScreen: View {
         if i.got, !i.gotAt.isEmpty { parts.append("ticked " + Words.dayMonth(i.gotAt)) }
         if !i.got, i.phase == "shipped" || i.phase == "collect" { parts.append(Phase.from(stored: i.phase).word) }
         if !i.warrantyUntil.isEmpty { parts.append("warranty until " + Words.dayMonth(i.warrantyUntil)) }
+        parts += [Money02.buyAgainWords(i), Money02.packingWords(i)].filter { !$0.isEmpty }
         return parts.joined(separator: " · ")
     }
 
@@ -436,7 +438,7 @@ struct OrderScreen: View {
     private func details(_ o: Order) -> some View {
         let rows: [(String, String, String)] = [
             ("Order number", o.orderNo, "number"), ("Ordered on", o.ordered.isEmpty ? "" : Words.long(o.ordered), "cart.fill"),
-            ("Total", o.total, "creditcard.fill"), ("Tracking number", o.tracking, "barcode"), ("Note", o.note, "note.text"),
+            ("Total", Money02.totalWords(o), "creditcard.fill"), ("Tracking number", o.tracking, "barcode"), ("Note", o.note, "note.text"),
         ].filter { !$0.1.isEmpty }
         return Group {
             if !rows.isEmpty {
