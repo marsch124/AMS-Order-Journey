@@ -68,6 +68,10 @@ targets:
         LSSupportsOpeningDocumentsInPlace: false
         # Open a mail file, a web page or a backup with the app (share sheet "Open in", Files, a drop).
         CFBundleDocumentTypes:
+          - CFBundleTypeName: Order Journey order
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Owner
+            LSItemContentTypes: [com.schabbauer.orderjourney.order]
           - CFBundleTypeName: Mail
             CFBundleTypeRole: Viewer
             LSHandlerRank: Alternate
@@ -80,6 +84,14 @@ targets:
             CFBundleTypeRole: Viewer
             LSHandlerRank: Alternate
             LSItemContentTypes: [public.json]
+        # An order shared from another device (0.2): its own file type, opened in Order Journey.
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: com.schabbauer.orderjourney.order
+            UTTypeDescription: Order Journey order
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [orderjourney]
+              public.mime-type: [application/x-orderjourney]
         NSUbiquitousContainers:
           iCloud.com.schabbauer.AMSOrderJourney:
             NSUbiquitousContainerIsDocumentScopePublic: true

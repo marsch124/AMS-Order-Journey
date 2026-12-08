@@ -10,6 +10,18 @@
 	<array>
 		<dict>
 			<key>CFBundleTypeName</key>
+			<string>Order Journey order</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Owner</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>com.schabbauer.orderjourney.order</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeName</key>
 			<string>Mail</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
@@ -118,6 +130,30 @@
 		<string>UIInterfaceOrientationPortraitUpsideDown</string>
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>Order Journey order</string>
+			<key>UTTypeIdentifier</key>
+			<string>com.schabbauer.orderjourney.order</string>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>orderjourney</string>
+				</array>
+				<key>public.mime-type</key>
+				<array>
+					<string>application/x-orderjourney</string>
+				</array>
+			</dict>
+		</dict>
 	</array>
 </dict>
 </plist>

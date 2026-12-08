@@ -112,8 +112,13 @@ struct OrdersScreen: View {
     }
 
     @ViewBuilder private var list: some View {
-        let groups = Rules.groups(pool)
-        if groups.isEmpty {
+        let all = pool
+        let searching = !search.trimmingCharacters(in: .whitespaces).isEmpty
+        let pre = all.filter { $0.preorder && !$0.allIn }                                        // pick 8: its own quiet group
+        let old = searching ? [] : all.filter { !($0.preorder && !$0.allIn) && Money02.isOlderThanYear($0) }   // pick 48
+        let oldIDs = Set(old.map(\.id))
+        let groups = Rules.groups(all.filter { o in !(o.preorder && !o.allIn) && !oldIDs.contains(o.id) })
+        if groups.isEmpty && pre.isEmpty && old.isEmpty {
             Text(emptyWords).font(.subheadline).foregroundStyle(.secondary).padding(.vertical, 20).frame(maxWidth: .infinity)
                 .accessibilityIdentifier("orders-empty-filter")
         }
@@ -124,15 +129,27 @@ struct OrdersScreen: View {
                 Text("\(orders.count)").font(.caption.weight(.bold)).foregroundStyle(.secondary)
             }
             .padding(.top, 6).accessibilityAddTraits(.isHeader)
-            ForEach(orders) { o in
-                OrderCard(order: o)
-                    .onTapGesture { path.append(o.id) }
-                    .holdToStep(colour: Theme.phase(o.phaseOf.next) ?? o.colourKey.colour) { step(o) }
-                    .accessibilityIdentifier("order-\(o.id)")
-                    .accessibilityAddTraits(.isButton)
-                    .accessibilityAction(named: "Move to \(o.phaseOf.next.word)") { step(o) }
-            }
+            ForEach(orders) { orderRow($0) }
         }
+        if !pre.isEmpty {
+            HStack(spacing: 6) {
+                Circle().fill(Theme.wait).frame(width: 9, height: 9)
+                Text("Pre-orders").font(.subheadline.weight(.bold)).foregroundStyle(Theme.ink(Theme.wait, scheme))
+                Text("\(pre.count)").font(.caption.weight(.bold)).foregroundStyle(.secondary)
+            }
+            .padding(.top, 6).accessibilityAddTraits(.isHeader).accessibilityIdentifier("orders-preorders")
+            ForEach(pre.sorted { ($0.due.isEmpty ? "9" : $0.due) < ($1.due.isEmpty ? "9" : $1.due) }) { orderRow($0) }
+        }
+        if !old.isEmpty { Money02OlderGroup(orders: old) { orderRow($0) }.padding(.top, 6) }
+    }
+
+    private func orderRow(_ o: Order) -> some View {
+        OrderCard(order: o)
+            .onTapGesture { path.append(o.id) }
+            .holdToStep(colour: Theme.phase(o.phaseOf.next) ?? o.colourKey.colour) { step(o) }
+            .accessibilityIdentifier("order-\(o.id)")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction(named: "Move to \(o.phaseOf.next.word)") { step(o) }
     }
 
     private var emptyWords: String {
@@ -260,10 +277,11 @@ struct OrderCard: View {
         var parts: [String] = []
         if o.phaseOf == .collect, !o.pickup.isEmpty { parts.append(o.pickup.components(separatedBy: ",")[0]) }
         let r = o.dueRange
-        if !r.a.isEmpty { parts.append((o.estimated ? "≈ " : "") + (r.b.isEmpty ? Words.short(r.a) : Words.range(r.a, r.b))) }
+        if o.preorder { parts.append(Money02.releaseWords(o)) }
+        else if !r.a.isEmpty { parts.append((o.estimated ? "≈ " : "") + (r.b.isEmpty ? Words.short(r.a) : Words.range(r.a, r.b))) }
         if !o.carrier.isEmpty { parts.append(o.carrier) }
         if o.items.count > 1 { parts.append(o.gotCount > 0 ? "\(o.gotCount) of \(o.items.count) in" : "\(o.items.count) things") }
-        else if !o.total.isEmpty { parts.append(o.total) }
+        else if !o.total.isEmpty { parts.append(Money02.totalWords(o)) }
         return parts.isEmpty ? o.status().word : parts.joined(separator: " · ")
     }
     private func returnTail(_ i: Item) -> String {

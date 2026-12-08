@@ -16,7 +16,7 @@ struct JourneyApp: App {
             RootView()
                 .environmentObject(store)
                 .environmentObject(ui)
-                .onOpenURL { url in ui.incoming(url) }
+                .onOpenURL { url in if Money02Share.isFile(url) { Money02Share.open(url, store: store, ui: ui) } else { ui.incoming(url) } }
                 .onContinueUserActivity(CSSearchableItemActionType) { a in
                     if let id = a.userInfo?[CSSearchableItemActivityIdentifier] as? String { ui.tab = .orders; ui.openOrder = id }
                 }
@@ -24,10 +24,10 @@ struct JourneyApp: App {
                     if let id = n.object as? String { ui.tab = .orders; ui.openOrder = id }
                 }
                 .onChange(of: phase) { _, p in
-                    if p == .active { store.load() }
+                    if p == .active { store.load(); Task { await Money02Rates.sweep(store) } }
                     if p == .background { Reminders.plan(store.data) ; SearchIndex.update(store.data) }
                 }
-                .task { Reminders.plan(store.data); SearchIndex.update(store.data) }
+                .task { Reminders.plan(store.data); SearchIndex.update(store.data); await Money02Rates.sweep(store) }
         }
     }
 }

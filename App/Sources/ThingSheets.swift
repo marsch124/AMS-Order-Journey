@@ -202,6 +202,7 @@ struct ThingSheet: View {
                     }
                     Button { manual = true } label: { Label("Keep the manual (PDF)", systemImage: "book.fill") }
                 }
+                Money02ThingSection(orderID: orderID, item: $i)
             }
             .navigationTitle("The thing").navigationBarTitleDisplayMode(.inline)
             .toolbar {

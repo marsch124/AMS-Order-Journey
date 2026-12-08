@@ -25,6 +25,7 @@ struct SettingsScreen: View {
                     Text("AMS Order Journey \(Guide.appVersion)").font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
                         .padding(.horizontal, 4).accessibilityIdentifier("settings-version")
                     guideRows
+                    Money02SettingsRow()
                     historySection
                     backupsSection
                     cloudSection
