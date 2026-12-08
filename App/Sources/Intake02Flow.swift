@@ -170,6 +170,8 @@ enum IntakeFlow {
         for (n, out) in outcomes.enumerated() {
             switch out { case .added: sum.added += 1; case .updated: sum.updated += 1; case .same: sum.same += 1 }
             store.change(out.id) { _ in }   // stamps it, so it wins on every device
+            // The same mail read again (the other device) brings nothing new: its papers are already kept.
+            if case .same = out, reads[n].order.id == out.id { continue }
             for a in reads[n].attachments {
                 let ext = (a.name as NSString).pathExtension
                 let kind: Attachment.Kind = a.type.contains("pdf") ? .invoice : a.type.hasPrefix("image/") ? .photo : .other

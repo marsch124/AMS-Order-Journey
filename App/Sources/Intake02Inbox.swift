@@ -75,9 +75,9 @@ extension IntakeFlow {
             let batch = got.map { g in [g] } ?? []
             let result = await read(batch)
             if var r = result.reads.first {
-                // One id per mail file: the iPhone and the Mac reading the same file make the same order, not two.
-                let stem = f.deletingPathExtension().lastPathComponent.lowercased().filter { $0.isLetter || $0.isNumber }
-                if !stem.isEmpty { r.order.id = "o_mail_" + String(stem.suffix(40)) }
+                // One id per mail (from its bytes, never its file name): the iPhone and the Mac reading the same mail make
+                // the same order, while a different mail that happens to have the same file name stays a mail of its own.
+                r.order.id = "o_mail_" + String(Store.sha256(data).prefix(24))
                 reads.append(r); readFiles.append(f)
             } else {
                 notRead += 1
