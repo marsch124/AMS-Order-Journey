@@ -30,6 +30,7 @@ struct SettingsScreen: View {
                     backupsSection
                     cloudSection
                     remindersSection
+                    today02Section
                 }
                 .padding(Theme.edge)
             }
@@ -290,6 +291,7 @@ struct SettingsScreen: View {
             }
             Text("Delivery day, late parcels, pickup and return deadlines, keep-or-return, warranty")
                 .font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            today02Switches
         }
     }
 }

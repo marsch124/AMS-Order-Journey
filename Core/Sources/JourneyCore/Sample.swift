@@ -54,6 +54,7 @@ public enum Sample {
             return o
         }
         returns02(&d, today: today)
+        Sample.today02(&d, today: today)
         return d
     }
 }

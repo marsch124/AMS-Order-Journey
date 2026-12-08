@@ -117,6 +117,10 @@ struct OrdersScreen: View {
             Text(emptyWords).font(.subheadline).foregroundStyle(.secondary).padding(.vertical, 20).frame(maxWidth: .infinity)
                 .accessibilityIdentifier("orders-empty-filter")
         }
+        if filter == .open, search.isEmpty, !TodayPage.pickupGroups(store.data.live).isEmpty {
+            PartHeading(text: "To collect", colour: Theme.collect).padding(.top, 6)
+            PickupGroupsView { path.append($0) }
+        }
         ForEach(groups, id: \.0) { status, orders in
             HStack(spacing: 6) {
                 Circle().fill(Theme.status(status)).frame(width: 9, height: 9)
@@ -234,6 +238,7 @@ struct OrderCard: View {
                         if let s = o.phaseSplit { Text("· \(s.at) of \(s.n)").font(.caption) }
                     }.foregroundStyle(.white)
                 }
+                AwayLine(order: o, onColour: true)
                 if !o.openTodos.isEmpty {
                     Text(o.openTodos.count == 1 ? "1 follow-up" : "\(o.openTodos.count) follow-ups")
                         .font(.caption2.weight(.bold)).foregroundStyle(.white)
@@ -262,7 +267,7 @@ struct OrderCard: View {
         let r = o.dueRange
         if !r.a.isEmpty { parts.append((o.estimated ? "≈ " : "") + (r.b.isEmpty ? Words.short(r.a) : Words.range(r.a, r.b))) }
         if !o.carrier.isEmpty { parts.append(o.carrier) }
-        if o.items.count > 1 { parts.append(o.gotCount > 0 ? "\(o.gotCount) of \(o.items.count) in" : "\(o.items.count) things") }
+        if o.items.count > 1 { parts.append(o.hereLine ?? "\(o.items.count) things") }
         else if !o.total.isEmpty { parts.append(o.total) }
         return parts.isEmpty ? o.status().word : parts.joined(separator: " · ")
     }

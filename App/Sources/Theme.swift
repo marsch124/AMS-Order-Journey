@@ -21,6 +21,7 @@ enum Theme {
     static let things = Color(hex: "7D55D0")      // lilac
     static let settings = Color(hex: "4F5BD5")    // indigo
     static let follow = Color(hex: "D38F06")      // amber: follow-ups
+    static let todayPart = Color(hex: "6B8E23")   // olive: the Today page
     static let money = Color(hex: "2E8B57")       // green: money back
     // Status colours (PackTrack's).
     static let late = Color(hex: "C62F2F")

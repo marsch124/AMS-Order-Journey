@@ -28,6 +28,7 @@ struct OrderScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Theme.gap) {
                     hero(o)
+                    AwayLine(order: o).padding(.horizontal, 4)
                     whereItIs(o)
                     if o.phaseOf == .collect || !o.pickup.isEmpty || !o.pickupCode.isEmpty { pickup(o) }
                     inTheBox(o)
@@ -136,7 +137,7 @@ struct OrderScreen: View {
         if p == .shipped || p == .collect {
             base = p.word + (o.phaseSplit.map { " (\($0.at) of \($0.n))" } ?? "") + " · " + base
         }
-        if st != .done, o.items.count > 1, o.gotCount > 0 { base += " · \(o.gotCount) of \(o.items.count) already in" }
+        if st != .done, let here = o.hereLine { base += " · " + here }
         return base
     }
 
@@ -189,6 +190,7 @@ struct OrderScreen: View {
                         .accessibilityIdentifier("pickup-navigate")
                 }
             }
+            PlaceHoursLine(place: o.pickup)
             if !o.collectBy.isEmpty, let d = Days.between(Day.today, o.collectBy) {
                 Label(d < 0 ? "Was to be collected by \(Words.short(o.collectBy))" : "Collect by \(Words.short(o.collectBy)) · \(d == 0 ? "today" : Words.days(d) + " left")",
                       systemImage: "clock.badge.exclamationmark.fill")
