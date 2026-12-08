@@ -10,7 +10,7 @@ final class Today02Tests: XCTestCase {
         XCTAssertEqual(s.arrivesToday.map(\.orderID), ["o_demo_2"])
         XCTAssertEqual(s.collect.count, 1)
         XCTAssertEqual(s.collect[0].line, "ICA Kvantum Hageby · 2 parcels · codes 4417, 8820 · collect by 13 Dec")
-        XCTAssertEqual(s.returnsSoon.count, 1)                       // Rain trousers, by tomorrow
+        XCTAssertEqual(s.returnsSoon.count, 2)                       // Rain trousers by tomorrow + the returns demo exchange in 2 days
         XCTAssertEqual(s.followUps.map(\.line), ["Ask about the missing cup"])
         XCTAssertEqual(s.payBySoon.count, 1)
         XCTAssertEqual(s.buyAgain.count, 1)
