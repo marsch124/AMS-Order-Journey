@@ -84,6 +84,8 @@
 	<string>Order Journey takes a photo of a receipt or parcel label to read it.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Order Journey reads a photo you pick (a receipt, a parcel label, the thing itself) to fill in an order or keep it with one.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>NSUbiquitousContainers</key>
 	<dict>
 		<key>iCloud.com.schabbauer.AMSOrderJourney</key>

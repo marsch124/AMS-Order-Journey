@@ -395,16 +395,21 @@ public enum ShopColour: String, CaseIterable, Sendable {
 
 /// The whole file.
 public struct JourneyData: Codable, Equatable {
-    public static let currentFormat = 1
+    /// 2 from 0.2 on (shops, pickup places, away days): a 0.1 device holds its writes until it is updated.
+    public static let currentFormat = 2
     public var format: Int
     public var orders: [Order] = []
     /// Orders this version could not read, kept exactly as they were.
     public var unreadableOrders: [JSONValue] = []
     /// When the PackTrack history was brought in, and how many (proof shown in Settings).
     public var imports: [ImportRecord] = []
+    /// New in 0.2: what is kept about shops, pickup places and away days (see Round02.swift).
+    public var shops: [ShopInfo] = []
+    public var places: [PickupPlace] = []
+    public var away: [AwayDays] = []
 
     public init() { format = JourneyData.currentFormat }
-    enum CodingKeys: String, CodingKey { case format, orders, unreadableOrders, imports }
+    enum CodingKeys: String, CodingKey { case format, orders, unreadableOrders, imports, shops, places, away }
     public init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
         format = try c.get(.format, 1)
@@ -412,6 +417,9 @@ public struct JourneyData: Codable, Equatable {
         orders = o.items
         unreadableOrders = o.unreadable + ((try? c.decodeIfPresent([JSONValue].self, forKey: .unreadableOrders)) ?? [])
         imports = (try? c.decodeIfPresent([ImportRecord].self, forKey: .imports)) ?? []
+        shops = (try? c.lossy(.shops))?.items ?? []
+        places = (try? c.lossy(.places))?.items ?? []
+        away = (try? c.lossy(.away))?.items ?? []
     }
     public func encode(to e: Encoder) throws {
         var c = e.container(keyedBy: CodingKeys.self)
@@ -419,6 +427,9 @@ public struct JourneyData: Codable, Equatable {
         try c.encode(orders, forKey: .orders)
         if !unreadableOrders.isEmpty { try c.encode(unreadableOrders, forKey: .unreadableOrders) }
         if !imports.isEmpty { try c.encode(imports, forKey: .imports) }
+        if !shops.isEmpty { try c.encode(shops, forKey: .shops) }
+        if !places.isEmpty { try c.encode(places, forKey: .places) }
+        if !away.isEmpty { try c.encode(away, forKey: .away) }
     }
     public var isFromNewerVersion: Bool { format > JourneyData.currentFormat }
     /// The orders that are not removed.
@@ -434,6 +445,9 @@ public struct JourneyData: Codable, Equatable {
         var imp = a.imports
         for r in b.imports where !imp.contains(r) { imp.append(r) }
         out.imports = imp.sorted { $0.at < $1.at }
+        out.shops = mergeRecords(a.shops, b.shops)
+        out.places = mergeRecords(a.places, b.places)
+        out.away = mergeRecords(a.away, b.away)
         return out
     }
 }

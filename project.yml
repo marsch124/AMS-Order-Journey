@@ -13,8 +13,8 @@ settings:
     CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: "5.0"
     # The version lives here only; the Info.plist reads it from these two.
-    MARKETING_VERSION: "0.1"
-    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "0.2"
+    CURRENT_PROJECT_VERSION: "2"
 packages:
   JourneyCore:
     path: Core
@@ -29,8 +29,11 @@ targets:
       - path: App/Resources/Reader
         type: folder
         buildPhase: resources
+      - path: Shared
     dependencies:
       - package: JourneyCore
+      - target: OrderJourneyShare
+      - target: OrderJourneyWidgets
     entitlements:
       path: App/Config/App.entitlements
       properties:
@@ -87,10 +90,65 @@ targets:
             CFBundleURLSchemes: [amsorderjourney]
             CFBundleTypeRole: Viewer
         UIApplicationSupportsIndirectInputEvents: true
+        NSSupportsLiveActivities: true
         UILaunchScreen:
           UIColorName: ""
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+  # Share from a shop's web page (0.2). Hands the page to the app through the app's own keychain group.
+  OrderJourneyShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Extensions/Share
+      - path: Shared/Handoff.swift
+    entitlements:
+      path: Extensions/Share/Share.entitlements
+      properties:
+        keychain-access-groups: [$(AppIdentifierPrefix)com.schabbauer.AMSOrderJourney]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.schabbauer.AMSOrderJourney.Share
+        TARGETED_DEVICE_FAMILY: "1,2"
+        INFOPLIST_FILE: Extensions/Share/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        SKIP_INSTALL: YES
+    info:
+      path: Extensions/Share/Info.plist
+      properties:
+        CFBundleDisplayName: Order Journey
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1
+              NSExtensionActivationSupportsWebPageWithMaxCount: 1
+            NSExtensionJavaScriptPreprocessingFile: PagePeek
+  # The Lock Screen live card (0.2).
+  OrderJourneyWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Extensions/Widgets
+      - path: Shared/JourneyActivity.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.schabbauer.AMSOrderJourney.Widgets
+        TARGETED_DEVICE_FAMILY: "1,2"
+        INFOPLIST_FILE: Extensions/Widgets/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        SKIP_INSTALL: YES
+    info:
+      path: Extensions/Widgets/Info.plist
+      properties:
+        CFBundleDisplayName: Order Journey
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
   AMSOrderJourneyUITests:
     type: bundle.ui-testing
     platform: iOS
