@@ -1,0 +1,33 @@
+AMS Order Journey 0.2: what to test
+
+FIRST: update every device (iPhone, iPad, Mac) before you change anything. A device still on 0.1 will not save until it is updated; that is on purpose. After updating, open Settings and check that iCloud says your orders are in iCloud.
+
+Only a real device can prove these: Share from Safari, Scan label, the Mac Mail rule, the Lock Screen card, the Sunday summary, iCloud between devices. Please try every one of them.
+
+On iPhone
+1. Today: it is the first tab. Look at what it lists. On a quiet day it says Nothing for today. Tap a row, then go back.
+2. Mails: copy two or three order mails into one text (or pick several mail files with Files). Tap Paste mail. A sheet Mails found says how many are new and how many update an order. Tap Add all.
+3. Send a later mail about an order you have (same order number). It should update the order quietly, with a message and Undo, and the order page shows Updated from a mail.
+4. Share from Safari: open a product page in a shop, tap Share, pick Order Journey. Open the app: a new order should wait, already filled with shop, thing and price.
+5. Scan label: on a real parcel label, tap Scan label under the tracking number. The number should fill in. Then try Pick a photo of the label.
+6. Pickup: with two parcels at the same place, look at the purple card on Today and Orders. In Settings, Pickup places, add opening hours. The card should say Open now or Closed now.
+7. Settings, Away days: add a range that includes an expected day. The order should say Arrives while you are away, with an airplane.
+8. A late parcel: open it, tap Write to the shop. Send the mail. The card should say Shop asked on today's day.
+9. A parcel that came: tap Photo where it was left and take a photo. Tap it to see it big.
+10. Returns: look at Pack today. Tick one: it moves to Sent back, with Undo. Open a return: try Exchange, Print label and Photo of the packed parcel. Fill in a shop page (Settings, Shops) and start a new return: the return-by day should follow the shop's days.
+11. Money: add an order in euros: it should say about ... kr after a moment. Add an order with Klarna and a Pay by day. Add a pre-order. Open Settings, Year in orders, and try Save receipts folder.
+12. A thing: set Buy again in 1 month. Tap Add to AMS Packing: it will say AMS Packing could not take it yet, until AMS Packing has its next version. That is expected.
+13. Share an order (Share on the order page): send it to Anna or to yourself. Open the file on the other phone: the order should be added, with no money, notes or photos.
+14. Lock Screen card: with a parcel ready to collect, lock the phone. A card with the shop, place and big code should show. Collect the parcel: the card should end.
+15. Sunday summary: on a Sunday at 18:00 you should get This week: .... Tap it: Today should open.
+16. Look at How it works and What's new, day and night. Check the new pictures and their circles.
+
+On iPad / Mac
+1. Check the orders are the same as on the iPhone after iCloud has synced (Settings, Check iCloud now). Check the new things you made on the phone: shops, pickup places, away days.
+2. Mail rule on the Mac: in Settings, Mail rule on the Mac, tap Save the script. Follow the three lines (add a rule in Mail that runs the script on new order mails). Send yourself an order mail. A file should land in iCloud Drive, AMS Order Journey, Inbox; open the app: it should be read and moved to Read. If Mail refuses to write there, tell me.
+3. Read the Inbox now: it should tell how many are waiting.
+4. Drag several mail files onto the app at once: Mails found should open.
+5. Share an order by file: save the .orderjourney file and open it with the app.
+6. There is no camera on the Mac: Scan label should only offer the photo. Escape closes a sheet.
+
+Not tried by me on a real device: Share from Safari, Scan label on real labels (Bring, Instabox and Budbee shapes are best guesses), the Mail rule on the Mac, the Lock Screen card, the Sunday summary. Tell me what was confusing, wrong or missing.
