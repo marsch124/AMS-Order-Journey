@@ -23,8 +23,10 @@ struct JourneyApp: App {
                 .onReceive(NotificationCenter.default.publisher(for: .openOrder)) { n in
                     if let id = n.object as? String { ui.tab = .orders; ui.openOrder = id }
                 }
+                .onReceive(NotificationCenter.default.publisher(for: .openToday)) { _ in ui.tab = .today }
+                .onChange(of: store.data) { _, d in Today02.dataChanged(d) }
                 .onChange(of: phase) { _, p in
-                    if p == .active { store.load() }
+                    if p == .active { store.load(); Today02.dataChanged(store.data) }
                     if p == .background { Reminders.plan(store.data) ; SearchIndex.update(store.data) }
                 }
                 .task { Reminders.plan(store.data); SearchIndex.update(store.data) }
@@ -35,8 +37,8 @@ struct JourneyApp: App {
 /// What the screens share: the open sheet, the toast, a mail that came in from outside.
 @MainActor
 final class UIState: ObservableObject {
-    enum Tab: Hashable { case orders, timeline, returns, things }
-    @Published var tab: Tab = .orders
+    enum Tab: Hashable { case today, orders, timeline, returns, things }
+    @Published var tab: Tab = .today
     /// A read mail waiting in the editor.
     @Published var draft: Draft?
     @Published var toast: Toast?
@@ -111,6 +113,8 @@ struct RootView: View {
 
     var body: some View {
         TabView(selection: $ui.tab) {
+            Tab("Today", systemImage: "sun.max.fill", value: UIState.Tab.today) { TodayScreen() }
+                .accessibilityIdentifier("tab-today")
             Tab("Orders", systemImage: "shippingbox.fill", value: UIState.Tab.orders) { OrdersScreen() }
                 .accessibilityIdentifier("tab-orders")
             Tab("Timeline", systemImage: "calendar", value: UIState.Tab.timeline) { TimelineScreen() }
@@ -131,7 +135,7 @@ struct RootView: View {
         }
     }
     private var tabColour: Color {
-        switch ui.tab { case .orders: Theme.orders; case .timeline: Theme.timeline; case .returns: Theme.returns; case .things: Theme.things }
+        switch ui.tab { case .today: Theme.todayPart; case .orders: Theme.orders; case .timeline: Theme.timeline; case .returns: Theme.returns; case .things: Theme.things }
     }
 }
 
@@ -210,7 +214,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         return true
     }
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
-        if let id = response.notification.request.content.userInfo["order"] as? String {
+        if response.notification.request.content.userInfo["today"] != nil {
+            await MainActor.run { NotificationCenter.default.post(name: .openToday, object: nil) }
+        } else if let id = response.notification.request.content.userInfo["order"] as? String {
             await MainActor.run { NotificationCenter.default.post(name: .openOrder, object: id) }
         }
     }

@@ -42,12 +42,13 @@ enum Reminders {
             }
             for t in o.todos where !t.done && !t.due.isEmpty { add("todo-\(t.id)", t.due, t.text, shop, o) }
         }
-        return Array(out.sorted { $0.day < $1.day }.prefix(60))
+        return Array(out.sorted { $0.day < $1.day }.prefix(56))
     }
 
     static func plan(_ data: JourneyData) {
         let c = UNUserNotificationCenter.current()
         c.removeAllPendingNotificationRequests()
+        Sunday.schedule(data)
         guard on else { return }
         c.requestAuthorization(options: [.alert, .sound, .badge]) { ok, _ in
             guard ok else { return }
