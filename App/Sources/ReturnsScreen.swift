@@ -28,10 +28,11 @@ struct ReturnsScreen: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: Theme.gap) {
                     if all.isEmpty { empty } else {
+                        PackToday02()
                         moneyCard(owed: owed, short: short.count)
                         section("To send", .todo, symbol: "arrow.uturn.backward", colour: Theme.returns, all: all)
-                        section("Sent back — waiting for the money", .sent, symbol: "paperplane.fill", colour: Theme.sent, all: all)
-                        section("Refunded", .done, symbol: "checkmark.circle.fill", colour: Theme.money, all: all)
+                        section("Sent back — waiting for the money or the replacement", .sent, symbol: "paperplane.fill", colour: Theme.sent, all: all)
+                        section("Refunded · Replacement here", .done, symbol: "checkmark.circle.fill", colour: Theme.money, all: all)
                     }
                 }
                 .padding(.horizontal, Theme.edge).padding(.bottom, 20)
@@ -143,7 +144,14 @@ struct ReturnsScreen: View {
                 if !r.amount.isEmpty { Text(r.amount).font(.caption.weight(.semibold)) }
             case .sent:
                 if !r.sentAt.isEmpty { Text("Sent " + Words.dayMonth(r.sentAt)).font(.footnote.weight(.semibold)) }
-                if !r.amount.isEmpty { Text("Owed " + r.amount).font(.caption.weight(.semibold)).foregroundStyle(Theme.ink(Theme.money, scheme)) }
+                if let line = Returns02.noRefundLine(r) {
+                    Text(line).font(.caption.weight(.bold)).foregroundStyle(Theme.ink(Theme.returns, scheme))
+                        .accessibilityIdentifier("returns-no-refund")
+                }
+                if !r.amount.isEmpty, r.moneyOwed { Text("Owed " + r.amount).font(.caption.weight(.semibold)).foregroundStyle(Theme.ink(Theme.money, scheme)) }
+            case .done where r.exchange:
+                Text(r.word(of: .done)).font(.footnote.weight(.bold)).foregroundStyle(Theme.ink(Theme.done, scheme))
+                if !r.doneAt.isEmpty { Text(Words.dayMonth(r.doneAt)).font(.caption2).foregroundStyle(.secondary) }
             case .done:
                 let isShort = Rules.shortRefund(r)
                 if !r.refunded.isEmpty {

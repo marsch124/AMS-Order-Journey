@@ -53,6 +53,7 @@ public enum Sample {
             o.createdAt = Moment.text(now.addingTimeInterval(Double(-n) * 3600))
             return o
         }
+        returns02(&d, today: today)
         return d
     }
 }

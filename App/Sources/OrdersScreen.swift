@@ -222,7 +222,7 @@ struct OrderCard: View {
                 if let r = o.leadReturn, let ret = r.ret {
                     HStack(spacing: 3) {
                         Image(systemName: "arrow.uturn.backward").font(.caption2.weight(.bold))
-                        Text(ret.phase.word).font(.caption.weight(.bold))
+                        Text(ret.phaseWord).font(.caption.weight(.bold))
                         Text(returnTail(r)).font(.caption).lineLimit(1)
                     }
                     .foregroundStyle(.white)

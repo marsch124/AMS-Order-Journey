@@ -236,6 +236,9 @@ public enum Rules {
         if arrived {
             out.append(.init(text: "Register the warranty", due: Days.addWorkdays(arrival ?? today, 5), why: "while the receipt is still to hand"))
         }
+        if o.items.contains(where: { $0.ret.map { Returns02.needsRefundChase($0, today: today) } ?? false }) {
+            out.append(.init(text: "Ask about the refund", due: today, why: "no refund 14 days after sending it back"))
+        }
         let have = Set(o.todos.map { nameKey($0.text) })
         return Array(out.filter { !have.contains(nameKey($0.text)) }.prefix(3))
     }
@@ -335,7 +338,7 @@ public enum Rules {
         var sums: [String: Double] = [:]
         for o in orders where !o.isRemoved {
             for i in o.items {
-                guard let r = i.ret, r.phase != .done, let v = amount(r.amount) else { continue }
+                guard let r = i.ret, r.phase != .done, r.moneyOwed, let v = amount(r.amount) else { continue }
                 sums[currency(r.amount), default: 0] += v
             }
         }
@@ -343,7 +346,7 @@ public enum Rules {
     }
     /// Refunded but less came back than was owed.
     public static func shortRefund(_ r: ReturnInfo) -> Bool {
-        guard r.phase == .done, let a = amount(r.amount), let b = amount(r.refunded) else { return false }
+        guard r.phase == .done, r.moneyOwed, let a = amount(r.amount), let b = amount(r.refunded) else { return false }
         return b + 0.005 < a
     }
     /// Warranties ending within `days` days (and not yet over).

@@ -44,6 +44,8 @@ struct OrderScreen: View {
                     followUps(o)
                     papers(o)
                     if o.status() == .late || !o.claim.isEmpty { claimCard(o) }
+                    LateChaseCard02(orderID: o.id)
+                    ShopLink02(shop: o.shop)
                     details(o)
                     Button { ui.draft = Draft(order: o, isNew: false) } label: { Label("Edit this order", systemImage: "pencil") }
                         .buttonStyle(MainButtonStyle(colour: o.colourKey.colour)).accessibilityIdentifier("order-edit")
@@ -268,7 +270,7 @@ struct OrderScreen: View {
             let before = o
             if let r = i.ret {
                 store.change(o.id) { Rules.stepReturn(&$0, itemID: i.id, to: r.phase.next) }
-                ui.say(String(i.name.prefix(22)) + " · " + r.phase.next.word, colour: Theme.returnStep(r.phase.next)) { store.save(before) }
+                ui.say(String(i.name.prefix(22)) + " · " + r.nextWord, colour: Theme.returnStep(r.phase.next)) { store.save(before) }
             } else {
                 let next = i.itemPhase.next
                 store.change(o.id) { Rules.setItemPhase(&$0, itemID: i.id, next) }
@@ -280,7 +282,7 @@ struct OrderScreen: View {
     private func itemSub(_ i: Item) -> String {
         var parts: [String] = []
         if let r = i.ret {
-            parts.append(r.phase.word)
+            parts.append(r.phaseWord)
             if !r.reason.isEmpty { parts.append(r.reason) }
             if r.phase == .todo, !r.by.isEmpty {
                 parts.append((Days.between(Day.today, r.by) ?? 0) < 0 ? "was due \(Words.dayMonth(r.by))" : "by \(Words.dayMonth(r.by))")

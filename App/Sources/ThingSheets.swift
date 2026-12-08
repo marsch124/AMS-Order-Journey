@@ -29,21 +29,22 @@ struct ReturnSheet: View {
                             }.labelsHidden().accessibilityIdentifier("return-which")
                         }
                     }
+                    ReturnKind02(r: $r)
                     Section("What is wrong with it?") {
                         FlowChips(options: ReturnInfo.reasons, selected: $r.reason, colour: Theme.returns)
                         TextField("…or say it in your own words", text: $r.reason).accessibilityIdentifier("return-reason")
                     }
                     Section {
                         DayField(title: "Return by", symbol: "calendar.badge.clock", colour: Theme.returns, day: $r.by)
-                        if r.by.isEmpty, let i = item(o), let s = Rules.returnBySuggestion(o, i) {
+                        if r.by.isEmpty, let i = item(o), let s = Returns02.returnBy(store.data, o, i) {
                             HStack {
-                                Text("Most shops give you 14 days: that is \(Words.short(s)).").font(.caption)
+                                Text("\(Returns02.returnByWhy(store.data, o)): that is \(Words.short(s)).").font(.caption)
                                 Spacer()
                                 Button("Use it") { r.by = s }.buttonStyle(.bordered).controlSize(.small).tint(Theme.returns)
                                     .accessibilityIdentifier("return-use-by")
                             }
                         }
-                        field("Money back", "creditcard.fill", Theme.money, $r.amount, "e.g. 799 kr")
+                        if !r.exchange { field("Money back", "creditcard.fill", Theme.money, $r.amount, "e.g. 799 kr") }
                         field("Return number", "number", Theme.returns, $r.no, "From the shop")
                         field("Return page or label link", "link", Theme.returns, $r.url, "https://…")
                     }
@@ -56,16 +57,17 @@ struct ReturnSheet: View {
                         Button { label = true } label: {
                             Label(r.labelFile.isEmpty ? "Keep the return label (PDF or picture)" : "Return label kept · replace", systemImage: "tag.fill")
                         }.accessibilityIdentifier("return-label")
-                        if let u = store.fileURL(r.labelFile) { ShareLink(item: u) { Label("Show or print the label", systemImage: "printer.fill") } }
+                        if let u = store.fileURL(r.labelFile) { ShareLink(item: u) { Label("Show or share the label", systemImage: "square.and.arrow.up") } }
                         PhotosPicker(selection: $receiptPhoto, matching: .images) {
                             Label(r.receiptFile.isEmpty ? "Photo of the drop-off receipt" : "Drop-off receipt kept · replace", systemImage: "camera.fill")
                         }
                     }
+                    ReturnExtras02(r: $r, orderID: orderID, itemID: itemID, isNew: isNew)
                     Section("Where it has got to") {
                         Picker("Step", selection: $r.phase) {
-                            ForEach(ReturnInfo.Step.allCases, id: \.self) { Text($0.tab).tag($0) }
+                            ForEach(ReturnInfo.Step.allCases, id: \.self) { Text(r.tab(of: $0)).tag($0) }
                         }.pickerStyle(.segmented).accessibilityIdentifier("return-step")
-                        if r.phase == .done {
+                        if r.phase == .done, !r.exchange {
                             field("Money that came back", "banknote.fill", Theme.money, $r.refunded, "Leave empty if all of it")
                             if Rules.shortRefund(r) { Label("Less came back than was owed.", systemImage: "exclamationmark.triangle.fill").foregroundStyle(Theme.late) }
                         }
@@ -110,7 +112,7 @@ struct ReturnSheet: View {
         r = ReturnInfo()
         r.openedAt = Day.today
         if o.items.count == 1 { r.amount = o.total }
-        if let s = Rules.returnBySuggestion(o, i) { r.by = s }
+        if let s = Returns02.returnBy(store.data, o, i) { r.by = s }
         if i.verdict == .none { r.reason = "" }
     }
     private func save() {

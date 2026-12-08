@@ -26,6 +26,7 @@ struct SettingsScreen: View {
                         .padding(.horizontal, 4).accessibilityIdentifier("settings-version")
                     guideRows
                     historySection
+                    ShopsLink02()
                     backupsSection
                     cloudSection
                     remindersSection
