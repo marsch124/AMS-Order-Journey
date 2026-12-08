@@ -185,7 +185,7 @@ public enum Money02 {
             for i in o.items {
                 guard let r = i.ret else { continue }
                 s.returned += 1
-                if r.phase == .done, let v = krValue(r.refunded.isEmpty ? r.amount : r.refunded) { s.refundedKr += Int(v.rounded()) }
+                if r.phase == .done, r.moneyOwed, let v = krValue(r.refunded.isEmpty ? r.amount : r.refunded) { s.refundedKr += Int(v.rounded()) }
             }
             if !o.preorder, o.allIn, let came = o.lastArrival, !o.lastDue.isEmpty {
                 s.arrived += 1

@@ -34,6 +34,14 @@ public enum DataGuard {
             list.append(r)
         }
         out.orders = list
+        // The 0.2 lists come back the same way: the copy's records win, ones only in memory are removed.
+        func keepCopy<T: Record>(_ c: [T], _ m: [T]) -> [T] {
+            var l = c; let ids = Set(c.map(\.id))
+            for i in l.indices { l[i].meta.modifiedAt = now }
+            for var x in m where !ids.contains(x.id) { if !x.isRemoved { x.meta.deletedAt = now }; x.meta.modifiedAt = now; l.append(x) }
+            return l
+        }
+        out.shops = keepCopy(copy.shops, current.shops); out.places = keepCopy(copy.places, current.places); out.away = keepCopy(copy.away, current.away)
         let both = JourneyData.merged(current, copy)
         out.unreadableOrders = both.unreadableOrders
         out.imports = both.imports

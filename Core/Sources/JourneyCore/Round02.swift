@@ -20,6 +20,8 @@ public extension Order {
     var paidWith: String { get { extra.text("paidWith") } set { extra.setText("paidWith", newValue) } }
     /// Pay-by day for an invoice / pay-later (pick 36).
     var payBy: String { get { extra.text("payBy") } set { extra.setText("payBy", newValue) } }
+    /// The invoice / pay-later is paid: no more pay-by row or reminder.
+    var paid: Bool { get { extra.flag("paid") } set { extra.setFlag("paid", newValue) } }
     /// The total in kronor, worked out once when the total is in another currency ("1 234 kr") (pick 34).
     var totalKr: String { get { extra.text("totalKr") } set { extra.setText("totalKr", newValue) } }
     /// File id of the photo of where the courier left it (pick 15).

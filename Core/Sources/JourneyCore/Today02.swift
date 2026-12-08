@@ -75,7 +75,7 @@ public enum TodayPage {
                 if !i.buyAgainOn.isEmpty, i.buyAgainOn <= today { s.buyAgain.append(row(o, "Buy " + (i.name.isEmpty ? "it" : i.name) + " again")) }
             }
             for t in o.todos where !t.done && !t.due.isEmpty && t.due <= today { s.followUps.append(row(o, t.text)) }
-            if !o.payBy.isEmpty, let d = Days.between(today, o.payBy), d <= 7 {
+            if !o.payBy.isEmpty, !o.paid, let d = Days.between(today, o.payBy), d <= 7 {
                 s.payBySoon.append(row(o, d < 0 ? "Pay by \(Words.dayMonth(o.payBy)) · \(Words.days(-d)) late" : d == 0 ? "Pay today" : "Pay by " + Words.dayMonth(o.payBy)))
             }
         }
@@ -92,10 +92,13 @@ public enum TodayPage {
     public static func week(_ data: JourneyData, start: String) -> Week {
         var w = Week()
         let end = Day.adding(start, days: 6) ?? start
-        for o in data.live where !o.allIn {
-            if o.phaseOf == .collect { w.collect += 1 }
-            else if !o.effDue.isEmpty, o.effDue >= start, o.effDue <= end { w.expected += 1 }
+        for o in data.live {
+            // Returns come after arrival, so they are counted for every order (also those all in).
             for i in o.items { if let r = i.ret, r.phase == .todo, !r.by.isEmpty, r.by <= end { w.returns += 1 } }
+            guard !o.allIn else { continue }
+            if o.phaseOf == .collect { w.collect += 1 }
+            // A pre-order never nags, also not in the Sunday summary.
+            else if !o.preorder, !o.effDue.isEmpty, o.effDue >= start, o.effDue <= end { w.expected += 1 }
         }
         return w
     }

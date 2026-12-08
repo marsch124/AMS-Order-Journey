@@ -7,7 +7,9 @@ final class Intake02Tests: XCTestCase {
         let two = "From: ship@bergfeld.example\nSubject: Sent\nTo: martin\n\nYour parcel is on its way with PostNord.\nLine\nLine"
         XCTAssertEqual(Intake02.splitMails(one).count, 1)
         XCTAssertEqual(Intake02.splitMails(one + "\n\n" + two).count, 2)
-        XCTAssertEqual(Intake02.splitMails(one + "\n==========\n" + two + "\n==========\n" + one).count, 3)
+        XCTAssertEqual(Intake02.splitMails(one + "\n\n" + two + "\n\n" + one).count, 3)
+        // A divider line inside one mail does not cut it (plain-text order mails use them).
+        XCTAssertEqual(Intake02.splitMails(one + "\n==========\nTracking: 0034 0434\nPickup: Kiosk Norr").count, 1)
     }
 
     func testLaterMailUpdatesTheOrderQuietly() {

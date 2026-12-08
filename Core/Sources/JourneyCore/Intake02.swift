@@ -8,22 +8,15 @@ public enum Intake02 {
 
     // MARK: Pick 1 — several mails in one pasted text
 
-    /// Cuts a pasted text that holds several mails into one text per mail. A new mail starts at: a line of "="/"*"/"#"/"~"
-    /// (8 or more) or "-"/"_" (24 or more); an mbox line "From name@host Mon Dec …"; or a header block ("From:" with a
+    /// Cuts a pasted text that holds several mails into one text per mail. A new mail starts at: an mbox line "From name@host Mon Dec …"; or a header block ("From:" with a
     /// "Subject:" within the next 6 lines) once the mail before it has some words. Pieces under 20 letters are dropped.
     public static func splitMails(_ text: String) -> [String] {
         let lines = text.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n")
         var parts: [[String]] = [[]]
-        func isRule(_ l: String) -> Bool {
-            let t = l.trimmingCharacters(in: .whitespaces)
-            if t.count >= 8, t.allSatisfy({ "=*#~".contains($0) }) { return true }
-            return t.count >= 24 && t.allSatisfy { "-_".contains($0) }
-        }
         func isMbox(_ l: String) -> Bool { l.range(of: #"^From \S+@\S+ .*\d{4}\s*$"#, options: .regularExpression) != nil }
         func header(_ l: String) -> Bool { ["From:", "Von:", "Från:", "De:"].contains { l.hasPrefix($0) } }
         func subject(_ l: String) -> Bool { ["Subject:", "Betreff:", "Ämne:", "Asunto:"].contains { l.hasPrefix($0) } }
         for (n, l) in lines.enumerated() {
-            if isRule(l) { parts.append([]); continue }
             if isMbox(l) { parts.append([]); continue }
             if header(l), lines[(n + 1)..<min(lines.count, n + 7)].contains(where: subject) {
                 let body = parts[parts.count - 1].filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
@@ -44,7 +37,8 @@ public enum Intake02 {
         let shop = Rules.nameKey(s.shop)
         return orders.first { o in
             guard !o.isRemoved, o.id != s.id else { return false }
-            let sameShop = shop.isEmpty || Rules.nameKey(o.shop).isEmpty || Rules.nameKey(o.shop) == shop
+            // Both must name the shop: a mail whose shop could not be read never joins an order by number alone.
+            let sameShop = !shop.isEmpty && Rules.nameKey(o.shop) == shop
             guard sameShop else { return false }
             if !no.isEmpty, o.orderNo.filter({ !$0.isWhitespace }).uppercased() == no { return true }
             if !tr.isEmpty, o.tracking.filter({ !$0.isWhitespace }).uppercased() == tr { return true }
