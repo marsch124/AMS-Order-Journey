@@ -51,7 +51,8 @@ struct Money02EditorFields: View {
         if PayWay(rawValue: o.paidWith)?.later == true {
             DayField(title: "Pay by", symbol: "calendar.badge.clock", colour: Theme.settings, day: $o.payBy)
                 .accessibilityIdentifier("edit-payby")
-            Text("You get a reminder the day before.").font(.caption).foregroundStyle(.secondary)
+            Toggle("Paid", isOn: $o.paid).font(.subheadline).tint(Theme.settings).accessibilityIdentifier("edit-paid")
+            Text(o.paid ? "Paid: no more reminder." : "You get a reminder the day before.").font(.caption).foregroundStyle(.secondary)
         }
     }
 }
@@ -327,7 +328,7 @@ struct Money02YearView: View {
                     }
                     let n = Money02.receiptFiles(store.data.live, year: year).count
                     Button { makeFolder() } label: { Label("Save receipts folder…", systemImage: "folder.fill.badge.plus") }
-                        .buttonStyle(MainButtonStyle(colour: Theme.things)).disabled(n == 0).opacity(n == 0 ? 0.5 : 1)
+                        .buttonStyle(MainButtonStyle(colour: Theme.settings)).disabled(n == 0).opacity(n == 0 ? 0.5 : 1)
                         .accessibilityIdentifier("year-save-receipts")
                     Text(n == 0 ? "No invoices or receipts are kept with \(String(year))'s orders." :
                             "Saves \(n) invoice\(n == 1 ? "" : "s") and receipt\(n == 1 ? "" : "s") in a folder, named by day, shop and order number.")
@@ -341,7 +342,7 @@ struct Money02YearView: View {
         .onAppear { if let y = years.first, !years.contains(year) { year = y } }
         .fileExporter(isPresented: $exporting, document: folder ?? ReceiptsFolder(wrapper: FileWrapper(directoryWithFileWrappers: [:])),
                       contentType: .folder, defaultFilename: "Order Journey receipts \(year)") { r in
-            if case .success = r { ui.say("Receipts folder saved", colour: Theme.things) }
+            if case .success = r { ui.say("Receipts folder saved", colour: Theme.settings) }
             else if case .failure = r { ui.say("The folder could not be saved.", colour: Theme.warn) }
         }
     }

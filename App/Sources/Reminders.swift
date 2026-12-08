@@ -19,7 +19,7 @@ enum Reminders {
         }
         for o in data.live {
             let shop = o.shop.isEmpty ? "An order" : o.shop
-            if let w = PayWay(rawValue: o.paidWith), w.later, !o.payBy.isEmpty {
+            if let w = PayWay(rawValue: o.paidWith), w.later, !o.payBy.isEmpty, !o.paid {
                 add("pay-\(o.id)", Day.adding(o.payBy, days: -1) ?? o.payBy, "Pay by tomorrow", "\(shop): \(w.word) · \(o.title)", o)
             }
             if !o.allIn {

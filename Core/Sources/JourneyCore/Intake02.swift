@@ -77,6 +77,8 @@ public enum Intake02 {
     /// which then says "updated from a mail today" and what changed.
     @discardableResult
     public static func apply(_ s: Order, to orders: inout [Order], today: String = Day.today) -> Outcome {
+        // The same mail file read again (by the other device, or after a stop): already there, or removed on purpose.
+        if orders.contains(where: { $0.id == s.id }) { return .same(id: s.id) }
         guard let t = twin(of: s, in: orders), let k = orders.firstIndex(where: { $0.id == t.id }) else {
             orders.append(s); return .added(id: s.id)
         }

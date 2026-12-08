@@ -16,7 +16,7 @@ struct PackToday02: View {
         if !pile.isEmpty {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 8) {
-                    IconBadge(symbol: "shippingbox.fill", colour: Theme.returns, size: 30)
+                    IconBadge(symbol: "shippingbox.and.arrow.backward.fill", colour: Theme.returns, size: 30)
                     Text("Pack today").font(.subheadline.weight(.bold)).foregroundStyle(Theme.ink(Theme.returns, scheme))
                     Text("\(pile.count)").font(.caption.weight(.bold)).foregroundStyle(.secondary)
                     Spacer()
@@ -76,7 +76,7 @@ struct LateChaseCard02: View {
             let shop = store.data.shopInfo(o.shop)
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 6) {
-                    IconBadge(symbol: "envelope.badge.fill", colour: Theme.late, size: 30)
+                    IconBadge(symbol: "exclamationmark.bubble.fill", colour: Theme.late, size: 30)
                     PartHeading(text: "Ask the shop", colour: Theme.late)
                 }
                 if !o.chasedAt.isEmpty {

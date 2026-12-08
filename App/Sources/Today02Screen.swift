@@ -47,6 +47,14 @@ struct TodayScreen: View {
         .accessibilityIdentifier("today-screen")
     }
 
+    private func finish(_ key: String, _ id: String) {
+        let today = Day.today
+        store.change(id) { o in
+            if key == "payby" { o.paid = true }
+            else { for i in o.items.indices where !o.items[i].buyAgainOn.isEmpty && o.items[i].buyAgainOn <= today { o.items[i].buyAgainOn = "" } }
+        }
+    }
+
     @ViewBuilder private func rows(_ title: String, _ symbol: String, _ colour: Color, _ list: [TodayPage.Row], _ key: String) -> some View {
         if !list.isEmpty {
             PartHeading(text: title, colour: colour).padding(.top, 4)
@@ -59,6 +67,12 @@ struct TodayScreen: View {
                             Text(r.line).font(.caption).foregroundStyle(.secondary).lineLimit(2)
                         }
                         Spacer(minLength: 4)
+                        if key == "payby" || key == "buyagain" {
+                            // Done here: the row leaves Today (paid / bought again).
+                            Button(key == "payby" ? "Paid" : "Bought") { finish(key, r.orderID) }
+                                .font(.caption.weight(.semibold)).buttonStyle(.borderedProminent).tint(colour).controlSize(.small)
+                                .accessibilityIdentifier("today-\(key)-\(n)-done")
+                        }
                         Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(.secondary)
                     }
                     .padding(6).frame(maxWidth: .infinity, alignment: .leading)

@@ -58,8 +58,8 @@ struct LeftPhotoCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
-                Image(systemName: "photo.fill").font(.footnote.weight(.bold)).foregroundStyle(Theme.ink(Theme.things, scheme))
-                Text("Where it was left").font(.subheadline.weight(.bold)).foregroundStyle(Theme.ink(Theme.things, scheme))
+                Image(systemName: "photo.fill").font(.footnote.weight(.bold)).foregroundStyle(Theme.ink(Theme.shipped, scheme))
+                Text("Where it was left").font(.subheadline.weight(.bold)).foregroundStyle(Theme.ink(Theme.shipped, scheme))
             }
             HStack(alignment: .center, spacing: 8) {
                 if let image {
@@ -82,7 +82,7 @@ struct LeftPhotoCard: View {
                         Label(file.isEmpty ? "Photo where it was left" : "Change the photo", systemImage: "camera.fill")
                             .font(.subheadline.weight(.bold)).foregroundStyle(.white)
                             .padding(.horizontal, 10).padding(.vertical, 7)
-                            .background(Theme.things, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            .background(Theme.shipped, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     }
                     .accessibilityIdentifier("left-photo-add")
                     Text(file.isEmpty ? "Keep a picture of where the courier left the parcel." : "Tap the picture to see it big.")
@@ -131,7 +131,7 @@ struct LeftPhotoCard: View {
             ui.say("The photo could not be kept.", colour: Theme.warn); return
         }
         store.change(orderID) { $0.leftPhoto = name }
-        ui.say("Photo kept with the order", colour: Theme.things)
+        ui.say("Photo kept with the order", colour: Theme.shipped)
     }
 }
 

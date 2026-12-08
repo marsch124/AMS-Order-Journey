@@ -59,11 +59,14 @@ extension IntakeFlow {
         }
         guard !files.isEmpty else { return manual ? (downloading > 0 ? "\(downloading) mail\(downloading == 1 ? " is" : "s are") still coming from iCloud." : "The Inbox is empty.") : "" }
         var reads: [ReadResult] = []
+        var readFiles: [URL] = []
         var notRead = 0
         for f in files {
             let data = await Task.detached { coordinatedData(f) }.value
+            // Not readable yet (still coming from iCloud, or being written): left where it is for the next look.
+            guard let data else { continue }
             var got: Source?
-            if let data {
+            do {
                 let tmp = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString + "." + f.pathExtension)
                 try? data.write(to: tmp)
                 got = await MailInput.fromFile(tmp)
@@ -71,15 +74,19 @@ extension IntakeFlow {
             }
             let batch = got.map { g in [g] } ?? []
             let result = await read(batch)
-            if let r = result.reads.first {
-                reads.append(r)
-                await Task.detached { coordinatedMove(f, toFolder: inbox.appendingPathComponent("Read")) }.value
+            if var r = result.reads.first {
+                // One id per mail file: the iPhone and the Mac reading the same file make the same order, not two.
+                let stem = f.deletingPathExtension().lastPathComponent.lowercased().filter { $0.isLetter || $0.isNumber }
+                if !stem.isEmpty { r.order.id = "o_mail_" + String(stem.suffix(40)) }
+                reads.append(r); readFiles.append(f)
             } else {
                 notRead += 1
                 await Task.detached { coordinatedMove(f, toFolder: inbox.appendingPathComponent("Not read")) }.value
             }
         }
         let s = await commit(reads)
+        // Moved to Read only once the orders are stored, so a stop in between never loses a mail.
+        for f in readFiles { await Task.detached { coordinatedMove(f, toFolder: inbox.appendingPathComponent("Read")) }.value }
         var line = s.line
         if notRead > 0 { line += (line.isEmpty ? "" : ", ") + "\(notRead) could not be read (in Inbox › Not read)" }
         if !line.isEmpty { ui.say("Mail rule: " + line, colour: Theme.orders) }

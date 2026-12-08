@@ -10,7 +10,7 @@ struct ShopsLink02: View {
     var body: some View {
         NavigationLink { ShopsList02() } label: {
             HStack(spacing: 8) {
-                IconBadge(symbol: "building.2.fill", colour: Theme.returns, size: 36)
+                IconBadge(symbol: "building.2.fill", colour: Theme.orders, size: 36)
                 VStack(alignment: .leading, spacing: 0) {
                     Text("Shops").font(.body.weight(.semibold)).foregroundStyle(.primary)
                     Text("Return address, days to return, rules, mail address").font(.caption).foregroundStyle(.secondary)
@@ -47,7 +47,7 @@ struct ShopsList02: View {
                     let info = store.data.shopInfo(n), f = Returns02.shopFacts(store.data, shop: n)
                     Button { open = n } label: {
                         HStack(spacing: 8) {
-                            IconBadge(symbol: "building.2.fill", colour: Theme.returns, size: 32)
+                            IconBadge(symbol: "building.2.fill", colour: Theme.orders, size: 32)
                             VStack(alignment: .leading, spacing: 0) {
                                 Text(n).font(.subheadline.weight(.bold)).foregroundStyle(.primary)
                                 Text(summary(info, f)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
@@ -90,7 +90,7 @@ struct ShopLink02: View {
         if !shop.isEmpty {
             Button { open = true } label: {
                 HStack(spacing: 6) {
-                    Image(systemName: "building.2.fill").foregroundStyle(Theme.ink(Theme.returns, scheme))
+                    Image(systemName: "building.2.fill").foregroundStyle(Theme.ink(Theme.orders, scheme))
                     Text(shop).font(.subheadline.weight(.bold)).foregroundStyle(.primary)
                     Text("Shop page").font(.caption).foregroundStyle(.secondary)
                     Spacer()

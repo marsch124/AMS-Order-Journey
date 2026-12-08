@@ -16,14 +16,12 @@ enum LabelScan {
     /// Every barcode text on a photo.
     static func codes(in image: UIImage) async -> [String] {
         guard let cg = image.cgImage else { return [] }
-        return await withCheckedContinuation { c in
-            let req = VNDetectBarcodesRequest { r, _ in
-                c.resume(returning: (r.results as? [VNBarcodeObservation])?.compactMap(\.payloadStringValue) ?? [])
-            }
-            DispatchQueue.global(qos: .userInitiated).async {
-                do { try VNImageRequestHandler(cgImage: cg, orientation: .up).perform([req]) } catch { c.resume(returning: []) }
-            }
-        }
+        // The result is read after perform() returns, so the waiting task is resumed exactly once.
+        return await Task.detached(priority: .userInitiated) {
+            let req = VNDetectBarcodesRequest()
+            do { try VNImageRequestHandler(cgImage: cg, orientation: .up).perform([req]) } catch { return [String]() }
+            return (req.results ?? []).compactMap(\.payloadStringValue)
+        }.value
     }
 
     /// The code most like a tracking number: one whose shape names a carrier, else the longest plain code of 8+ signs.
@@ -127,6 +125,7 @@ extension ScanLabelButton {
         o.tracking = n
         let g = Carriers.guess(n)
         if o.carrier.isEmpty, !g.isEmpty { o.carrier = g }
-        o.trackUrl = Carriers.url(o.carrier, n)
+        // Keep a link the owner typed when the new number points to no known carrier.
+        let link = Carriers.url(o.carrier, n); if !link.isEmpty || o.trackUrl.isEmpty { o.trackUrl = link }
     }
 }
