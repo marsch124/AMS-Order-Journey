@@ -6,6 +6,7 @@ final class Intake02UITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-demo"]
         app.launch()
+        app.tabBars.buttons["Orders"].tap()
         let card = app.descendants(matching: .any)["order-o_demo_1"].firstMatch
         XCTAssertTrue(card.waitForExistence(timeout: 10))
         card.tap()

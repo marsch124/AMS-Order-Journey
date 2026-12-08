@@ -38,9 +38,11 @@ enum LabelScan {
 struct ScanLabelButton: View {
     var onNumber: (String) -> Void
     @State private var open = false
+    @Environment(\.colorScheme) private var scheme
     var body: some View {
         Button { open = true } label: {
             Label("Scan label", systemImage: "barcode.viewfinder").font(.subheadline.weight(.semibold))
+                .foregroundStyle(Theme.ink(Theme.shipped, scheme))
         }
         .buttonStyle(.bordered).controlSize(.small).tint(Theme.shipped)
         .accessibilityIdentifier("scan-label")

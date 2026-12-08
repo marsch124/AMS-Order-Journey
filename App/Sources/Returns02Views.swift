@@ -29,7 +29,7 @@ struct PackToday02: View {
             .padding(8)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Theme.wash(Theme.returns, scheme), in: RoundedRectangle(cornerRadius: Theme.corner, style: .continuous))
-            .accessibilityIdentifier("returns-pack")
+            .accessibilityElement(children: .contain).accessibilityIdentifier("returns-pack")
         }
     }
 

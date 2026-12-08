@@ -65,7 +65,7 @@ struct ReturnSheet: View {
                     ReturnExtras02(r: $r, orderID: orderID, itemID: itemID, isNew: isNew)
                     Section("Where it has got to") {
                         Picker("Step", selection: $r.phase) {
-                            ForEach(ReturnInfo.Step.allCases, id: \.self) { Text(r.tab(of: $0)).tag($0) }
+                            ForEach(ReturnInfo.Step.allCases, id: \.self) { Text(r.tab(of: $0) == "Replacement here" ? "Replacement" : r.tab(of: $0)).tag($0) }
                         }.pickerStyle(.segmented).accessibilityIdentifier("return-step")
                         if r.phase == .done, !r.exchange {
                             field("Money that came back", "banknote.fill", Theme.money, $r.refunded, "Leave empty if all of it")

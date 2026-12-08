@@ -7,6 +7,7 @@ final class Returns02UITests: XCTestCase {
         app.tabBars.buttons["Returns"].tap()
         XCTAssertTrue(app.descendants(matching: .any)["returns-pack"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["returns-no-refund"].exists || app.descendants(matching: .any)["returns-no-refund"].exists)
-        app.buttons["returns-pack-tick-o_demo_5-i_d7"].tap()
+        let tick = app.descendants(matching: .any)["returns-pack-tick-o_demo_5-i_d7"].firstMatch
+        XCTAssertTrue(tick.waitForExistence(timeout: 5)); tick.tap()
     }
 }

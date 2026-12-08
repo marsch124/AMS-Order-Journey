@@ -31,9 +31,11 @@ final class MailReader: NSObject, WKNavigationDelegate {
             let w = WKWebView(frame: CGRect(x: 0, y: 0, width: 800, height: 600))
             w.navigationDelegate = self
             web = w
-            if let url = Bundle.main.url(forResource: "reader", withExtension: "html") {
+            // The reader sits in the "Reader" folder of the app (a folder reference), so look there too.
+            if let url = Bundle.main.url(forResource: "reader", withExtension: "html", subdirectory: "Reader")
+                ?? Bundle.main.url(forResource: "reader", withExtension: "html") {
                 w.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
-            }
+            } else { web = nil; return }   // no reader in the app: read() returns nil instead of waiting for ever
         }
         await withCheckedContinuation { c in ready = c }
     }
@@ -44,7 +46,7 @@ final class MailReader: NSObject, WKNavigationDelegate {
     /// Reads a mail given as HTML (best: carries the pictures) and/or plain text.
     func read(html: String?, text: String?) async -> ReadResult? {
         await load()
-        guard let web else { return nil }
+        guard isReady, let web else { return nil }
         let js = "return window.OJReader.read(h, t);"
         guard let out = try? await web.callAsyncJavaScript(js, arguments: ["h": html ?? NSNull(), "t": text ?? NSNull()], contentWorld: .page) as? String,
               let bytes = out.data(using: .utf8),

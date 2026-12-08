@@ -12,7 +12,7 @@ struct TodayScreen: View {
         let s = TodayPage.sections(store.data, today: Day.today)
         NavigationStack(path: $path) {
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: Theme.gap) {
+                VStack(alignment: .leading, spacing: Theme.gap) {
                     if s.isEmpty {
                         VStack(spacing: 8) {
                             IconBadge(symbol: "sun.max.fill", colour: Theme.todayPart, size: 56)
