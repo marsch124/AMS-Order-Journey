@@ -1,0 +1,113 @@
+# XcodeGen spec — run `xcodegen generate`, then open AMSOrderJourney.xcodeproj (the .xcodeproj is not in git).
+# ONE app for iPhone and iPad (the Mac runs the iPad edition). The rules live in Core/ (JourneyCore, tested with
+# `swift test --package-path Core`), the screens in App/. 🚨 Nothing real ever goes in this repository: invented values only.
+name: AMSOrderJourney
+options:
+  bundleIdPrefix: com.schabbauer
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    DEVELOPMENT_TEAM: D24ENP83QQ
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "5.0"
+    # The version lives here only; the Info.plist reads it from these two.
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+packages:
+  JourneyCore:
+    path: Core
+targets:
+  AMSOrderJourney:
+    type: application
+    platform: iOS
+    sources:
+      - path: App/Sources
+      - path: App/Resources
+        excludes: ["Reader"]
+      - path: App/Resources/Reader
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - package: JourneyCore
+    entitlements:
+      path: App/Config/App.entitlements
+      properties:
+        com.apple.developer.icloud-container-identifiers: [iCloud.com.schabbauer.AMSOrderJourney]
+        com.apple.developer.ubiquity-container-identifiers: [iCloud.com.schabbauer.AMSOrderJourney]
+        com.apple.developer.icloud-services: [CloudDocuments]
+    settings:
+      base:
+        PRODUCT_NAME: "AMS Order Journey"
+        PRODUCT_MODULE_NAME: AMSOrderJourney
+        EXECUTABLE_NAME: AMSOrderJourney
+        # The owner's app identity in App Store Connect — never change it.
+        PRODUCT_BUNDLE_IDENTIFIER: com.schabbauer.AMSOrderJourney
+        # iPhone AND iPad. iPad means all four orientations (upload error 90474).
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        INFOPLIST_FILE: App/Config/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+    info:
+      path: App/Config/Info.plist
+      properties:
+        CFBundleDisplayName: Order Journey
+        CFBundleName: AMS Order Journey
+        CFBundleDevelopmentRegion: en
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleIconName: AppIcon
+        ITSAppUsesNonExemptEncryption: false
+        NSPhotoLibraryUsageDescription: Order Journey reads a photo you pick (a receipt, a parcel label, the thing itself) to fill in an order or keep it with one.
+        NSCameraUsageDescription: Order Journey takes a photo of a receipt or parcel label to read it.
+        LSSupportsOpeningDocumentsInPlace: false
+        # Open a mail file, a web page or a backup with the app (share sheet "Open in", Files, a drop).
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Mail
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [com.apple.mail.email, public.email-message]
+          - CFBundleTypeName: Web page
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.html, com.apple.webarchive]
+          - CFBundleTypeName: Backup
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.json]
+        NSUbiquitousContainers:
+          iCloud.com.schabbauer.AMSOrderJourney:
+            NSUbiquitousContainerIsDocumentScopePublic: true
+            NSUbiquitousContainerName: AMS Order Journey
+            NSUbiquitousContainerSupportedFolderLevels: Any
+        CFBundleURLTypes:
+          - CFBundleURLName: com.schabbauer.AMSOrderJourney
+            CFBundleURLSchemes: [amsorderjourney]
+            CFBundleTypeRole: Viewer
+        UIApplicationSupportsIndirectInputEvents: true
+        UILaunchScreen:
+          UIColorName: ""
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+  AMSOrderJourneyUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+    dependencies:
+      - target: AMSOrderJourney
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.schabbauer.AMSOrderJourneyUITests
+        TEST_TARGET_NAME: AMSOrderJourney
+schemes:
+  AMSOrderJourney:
+    build:
+      targets:
+        AMSOrderJourney: all
+    test:
+      targets:
+        - AMSOrderJourneyUITests

@@ -1,0 +1,32 @@
+AMS Order Journey 0.1: what to test
+
+FIRST: bring in your PackTrack history.
+In PackTrack: Settings, Your data, Export my data. Save the file to Files.
+Here: Settings (the gear on Orders), Bring in my PackTrack history. Pick the file.
+Compare the counts (orders, things, pictures, returns, follow-ups, ticks) with PackTrack before you tap Bring them in. After it, a green line says all orders are here. Bring the same file in twice: nothing should change.
+
+On iPhone
+1. Orders: look at the groups and chips. Hold a card half a second: it moves one step. Tap Undo.
+2. Search for a thing, a shop and an order number.
+3. Copy a shop's order mail (Select All, Copy), tap Paste mail. Check what was found, then Save.
+4. Paste a second mail for the same order: choose to fold it in.
+5. Photo: pick a picture of a receipt or parcel label. Number: type a tracking number.
+6. Open an order. Try Where it is, the tick on a thing, hold on a thing.
+7. A parcel to collect: map, Navigate, collect-by day, pickup code and its big QR.
+8. Send something back: fill in the return, keep a label, a drop-off photo. Step it to Refunded and write less money than owed: a red warning shows.
+9. Tap the i on a thing: stars, verdict, note, warranty (2 or 3 years), serial.
+10. Timeline, Returns (Still owed) and My things (Things, Money, Shops, Export).
+11. Settings: save a backup, the PackTrack backup, try Restore on a safety copy. Turn Remind me on and off.
+12. Search from the iPhone's own search for a thing.
+13. Look at How it works and What's new, day and night.
+
+On iPad / Mac
+1. Do the first steps above. Check the orders are the same as on the iPhone after iCloud has synced (Settings, Check iCloud now).
+2. Drag a mail file (.eml) from Mail onto the app. Its invoice PDF should be kept under Papers.
+3. Drag a picture of a receipt onto the app.
+4. Change something on one device and look for it on the other.
+5. Escape closes a sheet.
+
+Not in 0.1 yet: the Lock Screen card while a parcel is out for delivery, and sharing an order with Anna (both planned for 0.2).
+
+Tell me what was confusing, wrong or missing.
