@@ -43,6 +43,7 @@ struct EditorScreen: View {
                     row("Tracking number", "barcode", Theme.shipped) {
                         TextField("Tracking number", text: $o.tracking).textInputAutocapitalization(.characters).autocorrectionDisabled()
                             .onChange(of: o.tracking) { _, n in if o.carrier.isEmpty { o.carrier = Carriers.guess(n) } }
+                        ScanLabelButton { code in o.tracking = code.filter { !$0.isWhitespace } }
                     }
                     row("Tracking link", "link", Theme.shipped) { TextField("https://…", text: $o.trackUrl).keyboardType(.URL).textInputAutocapitalization(.never) }
                     row("Pickup place", "mappin.and.ellipse", Theme.collect) { TextField("Parcel point, shop, locker", text: $o.pickup) }

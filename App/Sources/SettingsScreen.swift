@@ -28,6 +28,7 @@ struct SettingsScreen: View {
                     historySection
                     backupsSection
                     cloudSection
+                    intake02Section
                     remindersSection
                 }
                 .padding(Theme.edge)

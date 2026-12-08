@@ -29,6 +29,7 @@ struct OrderScreen: View {
                 VStack(alignment: .leading, spacing: Theme.gap) {
                     hero(o)
                     whereItIs(o)
+                    IntakeOrderExtras(orderID: o.id)
                     if o.phaseOf == .collect || !o.pickup.isEmpty || !o.pickupCode.isEmpty { pickup(o) }
                     inTheBox(o)
                     let verdict = Rules.needsVerdict(o)
