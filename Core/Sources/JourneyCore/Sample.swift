@@ -56,6 +56,7 @@ public enum Sample {
         returns02(&d, today: today)
         Sample.today02(&d, today: today)
         Sample.money02(&d, today: today)
+        intake02(&d, today: today)
         return d
     }
 }

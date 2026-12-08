@@ -30,6 +30,7 @@ struct SettingsScreen: View {
                     ShopsLink02()
                     backupsSection
                     cloudSection
+                    intake02Section
                     remindersSection
                     today02Section
                 }

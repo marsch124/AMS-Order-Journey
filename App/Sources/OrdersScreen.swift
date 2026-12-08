@@ -191,6 +191,7 @@ struct OrdersScreen: View {
                 SmallAdd(symbol: "camera.fill", word: "Photo", colour: Theme.things)
             }
             .accessibilityIdentifier("orders-photo")
+            IntakeFilesButton()
             Button { trackingOnly = true } label: { SmallAdd(symbol: "barcode", word: "Number", colour: Theme.timeline) }
                 .accessibilityIdentifier("orders-tracking")
             Button { ui.draft = Draft(order: Order(), isNew: true) } label: { SmallAdd(symbol: "plus", word: "Add", colour: Theme.follow) }
@@ -448,7 +449,7 @@ enum Carriers {
         if m("^[0-9]{11}$") { return "GLS" }
         if m("^H[0-9]{19}$") || m("^[0-9]{16}$") { return "Hermes" }
         if m("^[0-9]{20}$") { return "Hermes" }
-        return ""
+        return Intake02.carrier(n)
     }
     static func url(_ carrier: String, _ number: String) -> String {
         let n = number.filter { !$0.isWhitespace }.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? number

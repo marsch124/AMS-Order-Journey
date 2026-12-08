@@ -26,10 +26,10 @@ struct JourneyApp: App {
                 .onReceive(NotificationCenter.default.publisher(for: .openToday)) { _ in ui.tab = .today }
                 .onChange(of: store.data) { _, d in Today02.dataChanged(d) }
                 .onChange(of: phase) { _, p in
-                    if p == .active { store.load(); Today02.dataChanged(store.data); Task { await Money02Rates.sweep(store) } }
+                    if p == .active { store.load(); Today02.dataChanged(store.data); IntakeFlow.cameToFront(); Task { await Money02Rates.sweep(store) } }
                     if p == .background { Reminders.plan(store.data) ; SearchIndex.update(store.data) }
                 }
-                .task { Reminders.plan(store.data); SearchIndex.update(store.data); await Money02Rates.sweep(store) }
+                .task { Reminders.plan(store.data); SearchIndex.update(store.data); IntakeFlow.attach(store: store, ui: ui); IntakeFlow.cameToFront(); await Money02Rates.sweep(store) }
         }
     }
 }
@@ -45,6 +45,8 @@ final class UIState: ObservableObject {
     @Published var showSettings = false
     @Published var openOrder: String?
     @Published var reading = false
+    /// Several mails read at once, waiting for Add all (lane intake).
+    @Published var intake: IntakeBatch?
 
     struct Toast: Identifiable, Equatable {
         let id = UUID()
@@ -77,16 +79,17 @@ final class UIState: ObservableObject {
             say("That file has no mail in it that could be read.", colour: Theme.warn); return
         }
         r.attachments = got.attachments
-        draft = Draft(order: r.order, isNew: true, read: r)
+        IntakeFlow.present(r, ui: self)
     }
     func readClipboard() async {
         let c = MailInput.fromClipboard()
         guard (c.html?.count ?? 0) + (c.text?.count ?? 0) >= 20 else {
             say("Nothing to read yet. In the mail: Select All, Copy — then tap Paste mail again.", colour: Theme.warn); return
         }
+        if await IntakeFlow.pasteMany(c, ui: self) { return }
         reading = true; defer { reading = false }
         guard let r = await MailReader.shared.read(html: c.html, text: c.text) else { say("The mail could not be read.", colour: Theme.warn); return }
-        draft = Draft(order: r.order, isNew: true, read: r)
+        IntakeFlow.present(r, ui: self)
     }
     func readPhoto(_ image: UIImage) async {
         reading = true; defer { reading = false }
@@ -130,6 +133,7 @@ struct RootView: View {
         .overlay { if ui.reading { ReadingBadge() } }
         .sheet(item: $ui.draft) { d in EditorScreen(draft: d) }
         .sheet(isPresented: $ui.showSettings) { SettingsScreen() }
+        .sheet(item: $ui.intake) { IntakeListSheet(batch: $0) }
         .onDrop(of: [.fileURL, .emailMessage, .html, .plainText, .image], isTargeted: nil) { providers in
             Drop.take(providers, ui: ui); return true
         }
@@ -142,6 +146,7 @@ struct RootView: View {
 /// Dropping a mail on the app (iPad and Mac): a mail file, HTML, text or a picture.
 enum Drop {
     @MainActor static func take(_ providers: [NSItemProvider], ui: UIState) {
+        if providers.count > 1 { IntakeFlow.dropMany(providers, ui: ui); return }
         guard let p = providers.first else { return }
         for type in [UTType.emailMessage, .fileURL, .html, .image, .plainText] where p.hasItemConformingToTypeIdentifier(type.identifier) {
             if type == .html || type == .plainText {
@@ -151,7 +156,7 @@ enum Drop {
                         ui.reading = true
                         let r = await MailReader.shared.read(html: type == .html ? s : nil, text: type == .plainText ? s : nil)
                         ui.reading = false
-                        if let r { ui.draft = Draft(order: r.order, isNew: true, read: r) }
+                        if let r { IntakeFlow.present(r, ui: ui) }
                     }
                 }
             } else {

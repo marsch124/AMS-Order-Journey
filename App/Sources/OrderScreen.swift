@@ -30,6 +30,7 @@ struct OrderScreen: View {
                     hero(o)
                     AwayLine(order: o).padding(.horizontal, 4)
                     whereItIs(o)
+                    IntakeOrderExtras(orderID: o.id)
                     if o.phaseOf == .collect || !o.pickup.isEmpty || !o.pickupCode.isEmpty { pickup(o) }
                     inTheBox(o)
                     let verdict = Rules.needsVerdict(o)
